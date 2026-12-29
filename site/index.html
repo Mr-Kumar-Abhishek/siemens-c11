@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siemens C11 — Bare-Metal Capability Micro-Kernel Rust OS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <h1>Siemens C11 Bare-Metal Capability Micro-Kernel OS</h1>
+    <p>Freestanding, zero-dependency <code>#![no_std]</code> <code>#![no_main]</code> micro-kernel OS modeled strictly on the <strong>1998 Siemens C11</strong> (<a href="https://github.com/Mr-Kumar-Abhishek/siemens-c11">GitHub Repository</a>).</p>
+
+    <div class="card">
+      <h2>Hardware &amp; Micro-Kernel Specs</h2>
+      <ul>
+        <li><strong>Architecture:</strong> 4-crate capability micro-kernel (<code>c11-arch</code>, <code>c11-drivers</code>, <code>c11-kernel</code>, <code>c11-os</code>)</li>
+        <li><strong>Radio &amp; SIM:</strong> Single-band 2G GSM 1800 + Mini-SIM (No GPRS, no EDGE)</li>
+        <li><strong>Display:</strong> 3×12 alphanumeric monochrome LCD, fixed status icons, green backlight</li>
+        <li><strong>Memory &amp; Quotas:</strong> 512 KB NOR flash / 64 KB SRAM · 50 contacts · 5/4/4 call logs · 15 SMS</li>
+        <li><strong>Features:</strong> 20 languages, multi-tap SMS (no T9), monophonic buzzer (no vibration), 700 mAh Ni-MH (80h/5h), Blue/Red/Grey casing, no clock/alarm/games</li>
+        <li><strong>Firmware Footprint:</strong> <code>29,680 / 524,288</code> bytes (<code>5.66%</code> of 512 KB flash) · <strong>17 passing unit tests</strong></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Isolated User-Space Servers</h2>
+      <table>
+        <thead><tr><th>Task ID</th><th>Server</th><th>Capabilities</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>display_3x12</code></td><td><code>DISPLAY | KEYPAD</code></td></tr>
+          <tr><td>2</td><td><code>telephony_gsm1800</code></td><td><code>MODEM | BUZZER | FS</code></td></tr>
+          <tr><td>3</td><td><code>sms_multitap</code></td><td><code>MODEM | FS</code></td></tr>
+          <tr><td>4</td><td><code>pmu_c11fs</code></td><td><code>PMU | FLASH | SERIAL | FS</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="cocomo" class="card">
+      <h2>COCOMO II.2000 Post-Architecture Report</h2>
+      <ul>
+        <li><strong>Measured SLOC:</strong> 3,110 (3.1100 KSLOC)</li>
+        <li><strong>Scale Exponent (E):</strong> 1.0997</li>
+        <li><strong>Nominal Effort (PM):</strong> 10.24 Person-Months</li>
+        <li><strong>Nominal Schedule (TDEV):</strong> 7.69 Months</li>
+      </ul>
+    </div>
+  </main>
+</body>
+</html>
