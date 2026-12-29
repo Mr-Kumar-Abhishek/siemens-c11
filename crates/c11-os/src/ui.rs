@@ -4,7 +4,6 @@ use c11_drivers::keypad::{Key, KeyEvent};
 use c11_drivers::lcd::AlphaLcd;
 use c11_drivers::pmu::BatteryState;
 use c11_kernel::c11fs::{C11Fs, CasingColor, MAX_CONTACTS, MAX_DIALED, MAX_MISSED, MAX_RECEIVED, MAX_SMS};
-use c11_kernel::irq::{EventQueue, KernelEvent};
 use c11_kernel::timer::SysTimer;
 
 use crate::at::AtParser;
@@ -45,7 +44,6 @@ pub struct C11Os {
     pub modem: Gsm1800Modem,
     pub buzzer: MonoBuzzer,
     pub battery: BatteryState,
-    pub events: EventQueue<32>,
     pub timer: SysTimer,
     pub fs: C11Fs,
     pub at: AtParser,
@@ -66,7 +64,6 @@ impl C11Os {
             modem: Gsm1800Modem::new(),
             buzzer: MonoBuzzer::new(),
             battery: BatteryState::new(),
-            events: EventQueue::new(),
             timer: SysTimer::new(),
             fs: C11Fs::new(),
             at: AtParser::new(),
@@ -88,29 +85,6 @@ impl C11Os {
         self.buzzer.ringtone_idx = self.fs.ringtone_idx;
         self.buzzer.silent = self.fs.silent;
         self.render();
-    }
-
-    pub fn dispatch_event(&mut self, ev: KernelEvent) {
-        match ev {
-            KernelEvent::Key(ke) => self.handle_key(ke),
-            KernelEvent::Tick(ms) => self.handle_tick(ms),
-            KernelEvent::IncomingCall(num, len) => {
-                let n = (len as usize).min(16);
-                self.modem.active_number[..n].copy_from_slice(&num[..n]);
-                self.modem.active_num_len = n as u8;
-                self.modem.call_state = CallState::Ringing;
-                self.timer.wake_backlight();
-                self.buzzer.play_ringtone(self.fs.ringtone_idx);
-                self.screen = Screen::IncomingCall;
-            }
-            KernelEvent::IncomingSms => {
-                let _ = self.fs.store_sms(b"NETWORK", b"GSM 1800 Msg", true, false);
-                self.timer.wake_backlight();
-            }
-            KernelEvent::BatteryLow => {
-                self.buzzer.beep_key();
-            }
-        }
     }
 
     pub fn handle_tick(&mut self, ms: u32) {

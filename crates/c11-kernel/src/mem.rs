@@ -1,25 +1,40 @@
-/// Siemens C11 static memory budget: 512 KB NOR flash, 64 KB SRAM.
 pub const FLASH_LIMIT: usize = 524_288;
 pub const SRAM_LIMIT: usize = 65_536;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MemoryBudget {
-    pub flash_limit: usize,
-    pub sram_limit: usize,
-    pub kernel_sram_bytes: usize,
+pub enum MemError {
+    OutOfSram,
 }
 
-impl MemoryBudget {
-    pub const fn new(kernel_sram_bytes: usize) -> Self {
-        Self {
-            flash_limit: FLASH_LIMIT,
-            sram_limit: SRAM_LIMIT,
-            kernel_sram_bytes,
-        }
+/// Static 64 KB SRAM budget allocator for Siemens C11 micro-kernel & servers.
+pub struct SramBudget {
+    pub limit: usize,
+    pub used: usize,
+}
+
+impl Default for SramBudget {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl SramBudget {
+    pub const fn new() -> Self {
+        Self { limit: SRAM_LIMIT, used: 0 }
     }
 
-    pub const fn within_sram_budget(&self) -> bool {
-        self.kernel_sram_bytes <= self.sram_limit
+    pub fn alloc(&mut self, bytes: usize) -> Result<usize, MemError> {
+        let next = self.used.saturating_add(bytes);
+        if next > self.limit {
+            return Err(MemError::OutOfSram);
+        }
+        let offset = self.used;
+        self.used = next;
+        Ok(offset)
+    }
+
+    pub const fn remaining(&self) -> usize {
+        self.limit.saturating_sub(self.used)
     }
 }
 
@@ -29,9 +44,10 @@ mod tests {
     use crate::c11fs::C11Fs;
 
     #[test]
-    fn c11fs_fits_within_64k_sram() {
-        let sz = core::mem::size_of::<C11Fs>();
-        let budget = MemoryBudget::new(sz);
-        assert!(budget.within_sram_budget(), "C11Fs size {sz} exceeds 64 KB SRAM");
+    fn sram_budget_enforces_64k_limit() {
+        let mut sram = SramBudget::new();
+        let fs_size = core::mem::size_of::<C11Fs>();
+        assert!(sram.alloc(fs_size).is_ok());
+        assert_eq!(sram.alloc(SRAM_LIMIT), Err(MemError::OutOfSram));
     }
 }

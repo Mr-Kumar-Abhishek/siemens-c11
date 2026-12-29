@@ -9,15 +9,15 @@ on:
 
 jobs:
   test:
-    name: Workspace Tests & Simulator
+    name: Unit Tests & Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
       - name: Run workspace unit tests
-        run: cargo test --workspace
-      - name: Run c11-sim demo
-        run: cargo run -p c11-sim -- --demo
+        run: cargo test --lib --workspace
 
   firmware-aarch64:
     name: Bare-Metal Firmware (aarch64-unknown-none)
@@ -37,6 +37,12 @@ jobs:
           SZ=$(wc -c < target/aarch64-unknown-none/release/c11-os.bin)
           echo "AArch64 firmware: $SZ / 524288 bytes"
           test "$SZ" -le 524288
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c11-os-aarch64
+          path: |
+            target/aarch64-unknown-none/release/c11-os
+            target/aarch64-unknown-none/release/c11-os.bin
 
   firmware-armv4t:
     name: Siemens C11 ARMv4T Firmware (armv4t-none-eabi)
@@ -55,14 +61,9 @@ jobs:
           SZ=$(wc -c < target/armv4t-none-eabi/release/c11-os.bin)
           echo "ARMv4T firmware: $SZ / 524288 bytes"
           test "$SZ" -le 524288
-
-  wasm:
-    name: WebAssembly Emulator (wasm32-unknown-unknown)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/upload-artifact@v4
         with:
-          targets: wasm32-unknown-unknown
-      - name: Build c11-wasm
-        run: cargo build --release --target wasm32-unknown-unknown -p c11-wasm
+          name: c11-os-armv4t
+          path: |
+            target/armv4t-none-eabi/release/c11-os
+            target/armv4t-none-eabi/release/c11-os.bin

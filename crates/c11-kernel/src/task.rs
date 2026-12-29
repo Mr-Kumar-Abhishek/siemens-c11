@@ -1,83 +1,102 @@
-pub const MAX_TASKS: usize = 12;
+use crate::cap::CapSet;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TaskState {
-    Empty,
     Ready,
-    Sleeping,
+    Blocked,
+    Terminated,
 }
 
 #[derive(Debug, Clone, Copy)]
-pub struct TaskSlot {
+pub struct TaskControlBlock {
     pub id: u8,
+    pub name: &'static str,
     pub priority: u8,
+    pub caps: CapSet,
     pub state: TaskState,
-    pub runs: u32,
 }
 
-impl TaskSlot {
-    pub const fn empty() -> Self {
-        Self {
-            id: 0,
-            priority: 0,
-            state: TaskState::Empty,
-            runs: 0,
-        }
+impl TaskControlBlock {
+    pub const fn new(id: u8, name: &'static str, priority: u8, caps: CapSet) -> Self {
+        Self { id, name, priority, caps, state: TaskState::Ready }
     }
 }
 
-/// 12-slot static priority cooperative RTOS task scheduler.
-pub struct Scheduler {
-    slots: [TaskSlot; MAX_TASKS],
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SchedError {
+    TableFull,
 }
 
-impl Scheduler {
+/// Fixed-capacity priority scheduler for capability-isolated tasks.
+pub struct Scheduler<const N: usize> {
+    tasks: [Option<TaskControlBlock>; N],
+    len: usize,
+}
+
+impl<const N: usize> Default for Scheduler<N> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<const N: usize> Scheduler<N> {
     pub const fn new() -> Self {
-        Self {
-            slots: [TaskSlot::empty(); MAX_TASKS],
-        }
+        Self { tasks: [None; N], len: 0 }
     }
 
-    pub fn spawn(&mut self, id: u8, priority: u8) -> bool {
+    pub fn spawn(&mut self, tcb: TaskControlBlock) -> Result<(), SchedError> {
+        if self.len >= N {
+            return Err(SchedError::TableFull);
+        }
+        self.tasks[self.len] = Some(tcb);
+        self.len += 1;
+        Ok(())
+    }
+
+    pub fn schedule_next(&self) -> Option<&TaskControlBlock> {
+        let mut best: Option<&TaskControlBlock> = None;
         let mut i = 0;
-        while i < MAX_TASKS {
-            if self.slots[i].state == TaskState::Empty {
-                self.slots[i] = TaskSlot {
-                    id,
-                    priority,
-                    state: TaskState::Ready,
-                    runs: 0,
-                };
-                return true;
+        while i < self.len {
+            if let Some(t) = &self.tasks[i] {
+                if t.state == TaskState::Ready && best.is_none_or(|b| t.priority > b.priority) {
+                    best = Some(t);
+                }
+            }
+            i += 1;
+        }
+        best
+    }
+
+    pub fn set_state(&mut self, id: u8, state: TaskState) -> bool {
+        let mut i = 0;
+        while i < self.len {
+            if let Some(t) = &mut self.tasks[i] {
+                if t.id == id {
+                    t.state = state;
+                    return true;
+                }
             }
             i += 1;
         }
         false
     }
 
-    pub fn next_ready(&mut self) -> Option<u8> {
-        let mut best_idx: Option<usize> = None;
-        let mut best_prio: u8 = 0;
-        let mut i = 0;
-        while i < MAX_TASKS {
-            let slot = self.slots[i];
-            if slot.state == TaskState::Ready && (best_idx.is_none() || slot.priority > best_prio) {
-                best_idx = Some(i);
-                best_prio = slot.priority;
-            }
-            i += 1;
-        }
-        if let Some(idx) = best_idx {
-            self.slots[idx].runs = self.slots[idx].runs.saturating_add(1);
-            Some(self.slots[idx].id)
-        } else {
-            None
-        }
+    pub const fn count(&self) -> usize {
+        self.len
     }
 }
 
-impl Default for Scheduler {
-    fn default() -> Self {
-        Self::new()
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn priority_scheduler_picks_highest_ready_task() {
+        let mut sched = Scheduler::<4>::new();
+        sched.spawn(TaskControlBlock::new(1, "ui", 20, CapSet::DISPLAY)).unwrap();
+        sched.spawn(TaskControlBlock::new(2, "telephony", 40, CapSet::MODEM)).unwrap();
+        assert_eq!(sched.schedule_next().unwrap().id, 2);
+        sched.set_state(2, TaskState::Blocked);
+        assert_eq!(sched.schedule_next().unwrap().id, 1);
     }
 }
