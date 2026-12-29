@@ -7,44 +7,100 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#overview"><span class="brand-dot"></span>Siemens C11 OS</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#servers">Servers</a>
+        <a href="#cocomo">COCOMO</a>
+        <a href="https://github.com/Mr-Kumar-Abhishek/siemens-c11">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
   <main class="wrap">
-    <h1>Siemens C11 Bare-Metal Capability Micro-Kernel OS</h1>
-    <p>Freestanding, zero-dependency <code>#![no_std]</code> <code>#![no_main]</code> micro-kernel OS modeled strictly on the <strong>1998 Siemens C11</strong> (<a href="https://github.com/Mr-Kumar-Abhishek/siemens-c11">GitHub Repository</a>).</p>
+    <section id="overview" class="hero">
+      <span class="eyebrow">1998 Siemens C11 · #![no_std] #![no_main]</span>
+      <h1>Siemens C11 Bare-Metal Capability Micro-Kernel OS</h1>
+      <p class="lead">
+        Freestanding, zero-dependency Rust capability micro-kernel operating system modeled strictly on the
+        <strong>1998 Siemens C11</strong> (DCS 1800 MHz) specifications.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Mr-Kumar-Abhishek/siemens-c11">View Source</a>
+        <a class="btn" href="#cocomo">COCOMO II.2000 Report</a>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-val">29,680 B</div><div class="kpi-lbl">5.66% of 512 KB Flash</div></div>
+        <div class="kpi-card"><div class="kpi-val">17 / 17</div><div class="kpi-lbl">Passing Unit Tests</div></div>
+        <div class="kpi-card"><div class="kpi-val">4 Servers</div><div class="kpi-lbl">CapSet + FIFO IPC</div></div>
+        <div class="kpi-card"><div class="kpi-val">3,110 SLOC</div><div class="kpi-lbl">3.1100 KSLOC</div></div>
+      </div>
+    </section>
 
-    <div class="card">
-      <h2>Hardware &amp; Micro-Kernel Specs</h2>
-      <ul>
-        <li><strong>Architecture:</strong> 4-crate capability micro-kernel (<code>c11-arch</code>, <code>c11-drivers</code>, <code>c11-kernel</code>, <code>c11-os</code>)</li>
-        <li><strong>Radio &amp; SIM:</strong> Single-band 2G GSM 1800 + Mini-SIM (No GPRS, no EDGE)</li>
-        <li><strong>Display:</strong> 3×12 alphanumeric monochrome LCD, fixed status icons, green backlight</li>
-        <li><strong>Memory &amp; Quotas:</strong> 512 KB NOR flash / 64 KB SRAM · 50 contacts · 5/4/4 call logs · 15 SMS</li>
-        <li><strong>Features:</strong> 20 languages, multi-tap SMS (no T9), monophonic buzzer (no vibration), 700 mAh Ni-MH (80h/5h), Blue/Red/Grey casing, no clock/alarm/games</li>
-        <li><strong>Firmware Footprint:</strong> <code>29,680 / 524,288</code> bytes (<code>5.66%</code> of 512 KB flash) · <strong>17 passing unit tests</strong></li>
-      </ul>
-    </div>
+    <section>
+      <h2>Hardware &amp; Specification Fidelity</h2>
+      <div class="card">
+        <ul>
+          <li><strong>Radio &amp; SIM:</strong> Single-band 2G GSM 1800 (DCS 1800 MHz, ARFCN 512–885) + Mini-SIM (No GPRS, no EDGE)</li>
+          <li><strong>Display:</strong> 3×12 alphanumeric monochrome LCD, fixed status icons, green backlight</li>
+          <li><strong>Memory &amp; Quotas:</strong> 512 KB NOR flash / 64 KB SRAM · 50 phonebook entries · 5 dialed / 4 received / 4 missed call logs · 15 SMS</li>
+          <li><strong>Features:</strong> 20 languages, classic multi-tap SMS (no T9), monophonic buzzer (no vibration), 700 mAh Ni-MH (80h/5h), Blue/Red/Grey casing, no clock/alarm/games</li>
+        </ul>
+      </div>
+    </section>
 
-    <div class="card">
+    <section id="architecture">
+      <h2>4-Crate Capability Micro-Kernel</h2>
+      <div class="arch-grid">
+        <div class="card"><h3>c11-arch</h3><p><code>_start</code> boot asm, <code>VBAR_EL1</code> &amp; ARMv4T vectors, volatile MMIO, <code>-nostdlib</code> intrinsics.</p></div>
+        <div class="card"><h3>c11-drivers</h3><p>3×12 <code>AlphaLcd</code>, 18-key matrix, 512 KB NOR flash, GSM 1800, <code>MonoBuzzer</code>, Ni-MH PMU.</p></div>
+        <div class="card"><h3>c11-kernel</h3><p><code>CapSet</code>, <code>IpcEndpoint&lt;16&gt;</code>, <code>IrqRing&lt;16&gt;</code>, 64 KB <code>SramBudget</code>, <code>Scheduler&lt;8&gt;</code>, <code>C11Fs</code>.</p></div>
+        <div class="card"><h3>c11-os</h3><p><code>kernel_main() -&gt; !</code>, 4 isolated servers, 20-language UI, multi-tap SMS, AT parser.</p></div>
+      </div>
+    </section>
+
+    <section id="servers">
       <h2>Isolated User-Space Servers</h2>
-      <table>
-        <thead><tr><th>Task ID</th><th>Server</th><th>Capabilities</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td><code>display_3x12</code></td><td><code>DISPLAY | KEYPAD</code></td></tr>
-          <tr><td>2</td><td><code>telephony_gsm1800</code></td><td><code>MODEM | BUZZER | FS</code></td></tr>
-          <tr><td>3</td><td><code>sms_multitap</code></td><td><code>MODEM | FS</code></td></tr>
-          <tr><td>4</td><td><code>pmu_c11fs</code></td><td><code>PMU | FLASH | SERIAL | FS</code></td></tr>
-        </tbody>
-      </table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task ID</th><th>Server</th><th>Capabilities</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>display_3x12</code></td><td><code>DISPLAY | KEYPAD</code></td></tr>
+            <tr><td>2</td><td><code>telephony_gsm1800</code></td><td><code>MODEM | BUZZER | FS</code></td></tr>
+            <tr><td>3</td><td><code>sms_multitap</code></td><td><code>MODEM | FS</code></td></tr>
+            <tr><td>4</td><td><code>pmu_c11fs</code></td><td><code>PMU | FLASH | SERIAL | FS</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <div id="cocomo" class="card">
+    <section id="cocomo">
       <h2>COCOMO II.2000 Post-Architecture Report</h2>
-      <ul>
-        <li><strong>Measured SLOC:</strong> 3,110 (3.1100 KSLOC)</li>
-        <li><strong>Scale Exponent (E):</strong> 1.0997</li>
-        <li><strong>Nominal Effort (PM):</strong> 10.24 Person-Months</li>
-        <li><strong>Nominal Schedule (TDEV):</strong> 7.69 Months</li>
-      </ul>
-    </div>
+      <div class="cocomo-grid">
+        <div class="card">
+          <h3>Effort &amp; Schedule</h3>
+          <ul>
+            <li><strong>Measured SLOC:</strong> 3,110 (3.1100 KSLOC)</li>
+            <li><strong>Scale Exponent (E):</strong> 1.0997</li>
+            <li><strong>Nominal Effort (PM):</strong> 10.24 Person-Months</li>
+            <li><strong>Nominal Schedule (TDEV):</strong> 7.69 Months</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Flash Utilization</h3>
+          <p><code>29,680 / 524,288</code> bytes (<code>5.66%</code> of 512 KB internal flash)</p>
+          <div class="flash-track"><div class="flash-fill" style="width: 5.66%;"></div></div>
+          <p>Static AArch64 <code>EXEC</code> ELF entering at <code>0x40000000</code>.</p>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="wrap footer">
+    Licensed under GPL-2.0-only · <a href="https://mr-kumar-abhishek.github.io/">Mr-Kumar-Abhishek</a>
+  </footer>
 </body>
 </html>
