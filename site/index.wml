@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!DOCTYPE wml PUBLIC "-//WAPFORUM//DTD WML 1.1//EN" "http://www.wapforum.org/DTD/wml_1.1.xml">
+<wml>
+  <card id="main" title="Siemens C11 OS">
+    <p>
+      <b>Siemens C11 Rust OS</b><br/>
+      4-Crate Micro-Kernel<br/>
+      Flash: 29,680/524,288 B (5.66%)<br/>
+      SLOC: 3,110<br/>
+      <a href="#cocomo">COCOMO USD</a><br/>
+      <a href="index.html">HTML View</a>
+    </p>
+  </card>
+  <card id="cocomo" title="COCOMO USD">
+    <p>
+      <b>Siemens C11 Cost (USD)</b><br/>
+      Nominal: $115,257 (10.24 PM)<br/>
+      Classical: $49,177 (4.37 PM)<br/>
+      Organic: $88,928 (7.90 PM)<br/>
+      <a href="#main">Back</a>
+    </p>
+  </card>
+</wml>
