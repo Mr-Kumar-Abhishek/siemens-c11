@@ -1,0 +1,11 @@
+[package]
+name = "c11-sim"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+description = "Interactive terminal LCD simulator for the Siemens C11 Rust OS"
+
+[dependencies]
+c11-drivers = { path = "../c11-drivers" }
+c11-kernel = { path = "../c11-kernel" }
+c11-os = { path = "../c11-os" }

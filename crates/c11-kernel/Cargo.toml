@@ -1,0 +1,14 @@
+[package]
+name = "c11-kernel"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+description = "Freestanding microkernel, scheduler, monotonic timer, and C11Fs flash store for Siemens C11"
+
+[lib]
+name = "c11_kernel"
+path = "src/lib.rs"
+
+[dependencies]
+c11-arch = { path = "../c11-arch" }
+c11-drivers = { path = "../c11-drivers" }

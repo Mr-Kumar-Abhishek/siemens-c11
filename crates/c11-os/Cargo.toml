@@ -1,0 +1,20 @@
+[package]
+name = "c11-os"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+description = "Freestanding #![no_std] #![no_main] operating system firmware for the 1998 Siemens C11"
+
+[lib]
+name = "c11_os"
+path = "src/lib.rs"
+
+[[bin]]
+name = "c11-os"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+c11-arch = { path = "../c11-arch" }
+c11-drivers = { path = "../c11-drivers" }
+c11-kernel = { path = "../c11-kernel" }

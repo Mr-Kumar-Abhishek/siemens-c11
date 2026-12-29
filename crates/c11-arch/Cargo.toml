@@ -1,0 +1,10 @@
+[package]
+name = "c11-arch"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+description = "Architecture-specific boot, vector tables, MMIO, and freestanding intrinsics for Siemens C11"
+
+[lib]
+name = "c11_arch"
+path = "src/lib.rs"

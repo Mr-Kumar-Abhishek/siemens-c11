@@ -1,0 +1,13 @@
+[package]
+name = "c11-drivers"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+description = "Hardware drivers for the Siemens C11 (3x12 alphanumeric LCD, GSM 1800, 512KB flash, Ni-MH 700mAh PMU)"
+
+[lib]
+name = "c11_drivers"
+path = "src/lib.rs"
+
+[dependencies]
+c11-arch = { path = "../c11-arch" }

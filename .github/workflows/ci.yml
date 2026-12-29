@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Workspace Tests & Simulator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run workspace unit tests
+        run: cargo test --workspace
+      - name: Run c11-sim demo
+        run: cargo run -p c11-sim -- --demo
+
+  firmware-aarch64:
+    name: Bare-Metal Firmware (aarch64-unknown-none)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-none
+          components: llvm-tools
+      - name: Build freestanding AArch64 ELF
+        run: cargo build --release --target aarch64-unknown-none -p c11-os
+      - name: Convert to raw binary and enforce 512 KB flash limit
+        run: |
+          OBJCOPY="$(find "$(rustc --print sysroot)" -name llvm-objcopy | head -n 1)"
+          "$OBJCOPY" -O binary target/aarch64-unknown-none/release/c11-os target/aarch64-unknown-none/release/c11-os.bin
+          SZ=$(wc -c < target/aarch64-unknown-none/release/c11-os.bin)
+          echo "AArch64 firmware: $SZ / 524288 bytes"
+          test "$SZ" -le 524288
+
+  firmware-armv4t:
+    name: Siemens C11 ARMv4T Firmware (armv4t-none-eabi)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src, llvm-tools
+      - name: Build freestanding ARMv4T ELF
+        run: cargo build --release -Z build-std=core --target armv4t-none-eabi -p c11-os
+      - name: Convert to raw binary and enforce 512 KB flash limit
+        run: |
+          OBJCOPY="$(find "$(rustc --print sysroot)" -name llvm-objcopy | head -n 1)"
+          "$OBJCOPY" -O binary target/armv4t-none-eabi/release/c11-os target/armv4t-none-eabi/release/c11-os.bin
+          SZ=$(wc -c < target/armv4t-none-eabi/release/c11-os.bin)
+          echo "ARMv4T firmware: $SZ / 524288 bytes"
+          test "$SZ" -le 524288
+
+  wasm:
+    name: WebAssembly Emulator (wasm32-unknown-unknown)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build c11-wasm
+        run: cargo build --release --target wasm32-unknown-unknown -p c11-wasm

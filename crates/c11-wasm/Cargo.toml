@@ -1,0 +1,13 @@
+[package]
+name = "c11-wasm"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+description = "no_std WebAssembly target for the Siemens C11 Rust OS"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+c11-drivers = { path = "../c11-drivers" }
+c11-os = { path = "../c11-os" }
