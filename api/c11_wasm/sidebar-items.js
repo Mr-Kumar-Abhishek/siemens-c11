@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["c11_backlight","c11_color","c11_icons","c11_init","c11_key","c11_lcd_len","c11_lcd_ptr","c11_tick"]};

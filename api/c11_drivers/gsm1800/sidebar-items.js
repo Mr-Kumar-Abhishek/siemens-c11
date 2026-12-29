@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DCS1800_ARFCN_MAX","DCS1800_ARFCN_MIN","DCS1800_TX_POWER_MW"],"enum":["CallState","GsmBand","SimState"],"struct":["Gsm1800Modem"]};

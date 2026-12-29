@@ -1,0 +1,2 @@
+createSrcSidebar('[["c11_arch",["",[],["aarch64.rs","armv4t.rs","intrinsics.rs","lib.rs","mmio.rs"]]],["c11_drivers",["",[],["buzzer.rs","flash.rs","gsm1800.rs","keypad.rs","lcd.rs","lib.rs","pmu.rs","serial.rs"]]],["c11_kernel",["",[],["c11fs.rs","irq.rs","lib.rs","mem.rs","task.rs","timer.rs"]]],["c11_os",["",[],["at.rs","lang.rs","lib.rs","multitap.rs","ui.rs"]]],["c11_sim",["",[],["main.rs"]]],["c11_wasm",["",[],["lib.rs"]]]]');
+//{"start":19,"fragment_lengths":[82,113,84,70,32,32]}

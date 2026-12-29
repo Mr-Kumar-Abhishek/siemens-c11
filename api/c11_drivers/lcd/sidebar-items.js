@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LCD_BYTES","LCD_COLS","LCD_ROWS"],"struct":["AlphaLcd","AlphaLcdController","StatusIcons"]};

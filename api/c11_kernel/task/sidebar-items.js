@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_TASKS"],"enum":["TaskState"],"struct":["Scheduler","TaskSlot"]};

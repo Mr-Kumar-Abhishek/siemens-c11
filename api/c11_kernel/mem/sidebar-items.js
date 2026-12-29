@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FLASH_LIMIT","SRAM_LIMIT"],"struct":["MemoryBudget"]};

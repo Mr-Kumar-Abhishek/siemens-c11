@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FLASH_SIZE","SECTOR_COUNT","SECTOR_SIZE"],"enum":["FlashError"],"struct":["NorFlashMmio","RamFlash"],"trait":["NorFlash"]};
